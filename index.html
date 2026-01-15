@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام حماية الهاتف</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Tahoma, Arial;
+  background:#000;
+  color:#00ff00;
+  overflow-x:hidden;
+}
+.matrix{
+  position:fixed; inset:0;
+  background:url("https://i.imgur.com/5JZ6F9K.gif") center/cover;
+  opacity:.12; z-index:0;
+}
+.container{
+  position:relative; z-index:1;
+  max-width:420px;
+  margin:60px auto;
+  padding:20px;
+  background:rgba(0,0,0,.85);
+  border:1px solid #00ff00;
+  border-radius:12px;
+  text-align:center;
+}
+h1{margin-top:0}
+select,button{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  background:#000;
+  color:#00ff00;
+  border:1px solid #00ff00;
+  font-size:16px;
+}
+button{cursor:pointer}
+.hidden{display:none}
+.loading{
+  width:60px;height:60px;
+  border:6px solid #003300;
+  border-top:6px solid #00ff00;
+  border-radius:50%;
+  margin:20px auto;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{100%{transform:rotate(360deg)}}
+.log{
+  text-align:right;
+  font-size:14px;
+  margin-top:15px;
+  line-height:1.8;
+}
+.timer{font-weight:bold}
+@media(max-width:480px){
+  .container{margin:30px 10px}
+}
+</style>
+</head>
+
+<body>
+<div class="matrix"></div>
+
+<div class="container">
+  <h1>🔐 نظام حماية الهاتف</h1>
+
+  <select id="country">
+    <option value="">🌍 اختر الدولة</option>
+    <option>مصر</option>
+    <option>السعودية</option>
+    <option>الإمارات</option>
+    <option>المغرب</option>
+    <option>الجزائر</option>
+  </select>
+
+  <button id="start">ابدأ الفحص الأمني</button>
+
+  <p id="status"></p>
+  <p class="timer" id="timer"></p>
+
+  <div id="loader" class="hidden">
+    <div class="loading"></div>
+  </div>
+
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+/* ===== صوت Google (Text To Speech) ===== */
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  const msg=new SpeechSynthesisUtterance(text);
+  msg.lang="ar-EG";
+  msg.rate=0.9;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(msg);
+}
+
+/* ===== عناصر الصفحة ===== */
+const startBtn=document.getElementById("start");
+const statusEl=document.getElementById("status");
+const timerEl=document.getElementById("timer");
+const loader=document.getElementById("loader");
+const logEl=document.getElementById("log");
+const countryEl=document.getElementById("country");
+
+/* ===== LocalStorage ===== */
+const saved=localStorage.getItem("lastScan");
+if(saved){
+  logEl.innerHTML="📁 آخر فحص محفوظ:<br>"+saved;
+}
+
+/* ===== سيناريو أمني ===== */
+let time=30;
+let interval;
+
+startBtn.onclick=()=>{
+  if(!countryEl.value){
+    alert("اختر الدولة أولاً");
+    return;
+  }
+
+  logEl.innerHTML="";
+  statusEl.textContent="تم تفعيل جدار الحماية";
+  speak("تم تفعيل جدار الحماية. جاري بدء الفحص الأمني.");
+
+  localStorage.setItem("lastScan",
+    "الدولة: "+countryEl.value+" — "+new Date().toLocaleString()
+  );
+
+  loader.classList.remove("hidden");
+  startBtn.disabled=true;
+
+  time=30;
+  timerEl.textContent="⏱️ "+time+" ثانية";
+
+  interval=setInterval(()=>{
+    time--;
+    timerEl.textContent="⏱️ "+time+" ثانية";
+
+    if(time===25){
+      log("🔍 فحص النظام...");
+      speak("جاري فحص النظام");
+    }
+    if(time===20){
+      log("🛡️ التحقق من PIN...");
+      speak("التحقق من رمز الحماية");
+    }
+    if(time===15){
+      log("📡 مراقبة الشبكة...");
+      speak("مراقبة الشبكة");
+    }
+    if(time===10){
+      log("🚫 منع محاولات اختراق...");
+      speak("منع محاولات اختراق");
+    }
+    if(time===5){
+      log("✅ تأكيد الأمان...");
+      speak("تأكيد الأمان");
+    }
+    if(time<=0){
+      finish();
+    }
+  },1000);
+};
+
+function log(text){
+  logEl.innerHTML+=text+"<br>";
+}
+
+function finish(){
+  clearInterval(interval);
+  loader.classList.add("hidden");
+  statusEl.textContent="✅ الهاتف آمن بالكامل";
+  timerEl.textContent="";
+  log("🔐 لا توجد تهديدات");
+  log("🧠 النظام محمي");
+  log("📱 الهاتف مؤمَّن 100%");
+  speak("تم الانتهاء. الهاتف مؤمَّن بالكامل.");
+  startBtn.disabled=false;
+}
+</script>
+</body>
+</html>
